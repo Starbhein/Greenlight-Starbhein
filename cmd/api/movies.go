@@ -3,6 +3,9 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"time"
+
+	"github.com/Starbhein/Greenlight-Starbhein/internal/data"
 )
 
 // createMovieHandler handles the "POST /v1/movies" request
@@ -18,5 +21,18 @@ func (app *application) showMovieHandler(w http.ResponseWriter, r *http.Request)
 		http.NotFound(w, r)
 		return
 	}
-	fmt.Fprintf(w, "Accessing %d movie", id)
+	movie := data.Movie{
+		ID:        1,
+		CreatedAt: time.Now(),
+		Title:     "papus de alejandria 2",
+		Runtime:   202,
+		Genres:    []string{"drama", "war", "action"},
+		Version:   1,
+	}
+	err = app.writeJson(w, http.StatusOK, movie, nil)
+	if err != nil {
+		app.logger.Error(err.Error())
+		http.Error(w, "The server encountered a problem and couldnt process your request", http.StatusInternalServerError)
+
+	}
 }
