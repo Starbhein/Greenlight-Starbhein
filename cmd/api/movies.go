@@ -18,9 +18,10 @@ func (app *application) showMovieHandler(w http.ResponseWriter, r *http.Request)
 	// httprouter.ParamsFromContext returns a slice, and ps.ByName returns a string, hence we have to do an integer convertion
 	id, err := app.readIDParam(r)
 	if err != nil || id < 1 {
-		http.NotFound(w, r)
+		app.notFoundResponse(w, r)
 		return
 	}
+
 	movie := data.Movie{
 		ID:        1,
 		CreatedAt: time.Now(),
@@ -29,10 +30,8 @@ func (app *application) showMovieHandler(w http.ResponseWriter, r *http.Request)
 		Genres:    []string{"drama", "war", "action"},
 		Version:   1,
 	}
-	err = app.writeJson(w, http.StatusOK, movie, nil)
+	err = app.writeJson(w, http.StatusOK, envelope{"movie": movie}, nil)
 	if err != nil {
-		app.logger.Error(err.Error())
-		http.Error(w, "The server encountered a problem and couldnt process your request", http.StatusInternalServerError)
-
+		app.serverErrorResponse(w, r, err)
 	}
 }
